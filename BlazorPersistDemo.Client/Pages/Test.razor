@@ -1,0 +1,36 @@
+@page "/test"
+@rendermode InteractiveWebAssembly
+@using Microsoft.AspNetCore.Components
+@inject HttpClient Http
+
+<PageTitle>Test (with [PersistentState])</PageTitle>
+
+<h1>Weather Forecast — with [PersistentState]</h1>
+
+<p>Render id: <code>@_renderId</code></p>
+
+@if (Forecasts is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <ul>
+        @foreach (var f in Forecasts)
+        {
+            <li>@f.Date.ToShortDateString() — @f.TemperatureC °C — @f.Summary</li>
+        }
+    </ul>
+}
+
+@code {
+    [PersistentState]
+    public WeatherForecast[]? Forecasts { get; set; }
+
+    private Guid _renderId = Guid.NewGuid();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Forecasts ??= await Http.GetFromJsonAsync<WeatherForecast[]>("api/weather");
+    }
+}
